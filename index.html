@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>CodeMate</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Cinzel:wght@600;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#09090b;--panel:#111114;--field:#0b0b0d;--line:#2a2518;--gold:#d4af37;--gold2:#f3dc8f;--gold3:#9a7416;--text:#f4efe3;--muted:#a49c88;--code:#050506;
+--g:linear-gradient(135deg,#f6e3a1,#d4af37 45%,#a67c1a);
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:Cairo,Tahoma,Arial,sans-serif;color:var(--text);padding:22px 16px 48px;
+background:radial-gradient(700px 380px at 50% -120px,#d4af3722,transparent),var(--bg)}
+.wrap{max-width:720px;margin:0 auto}
+.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;vertical-align:-5px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:14px}
+.brand h1{margin:0;font:700 23px Cinzel,serif;letter-spacing:4px;background:var(--g);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.brand small{display:block;color:var(--muted);font-size:12px;letter-spacing:0;margin-top:2px}
+.tools-top{display:flex;gap:8px}
+.ib{width:44px;height:44px;border-radius:50%;border:1px solid var(--gold3);background:transparent;color:var(--gold);display:grid;place-items:center;cursor:pointer;font:700 13px Cairo;transition:background .2s,color .2s}
+.ib:hover,.ib:active{background:var(--gold);color:#111}
+.rule{height:1px;margin:20px 0 22px;background:linear-gradient(90deg,transparent,var(--gold),transparent);opacity:.7}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:22px;box-shadow:0 30px 80px #000a,inset 0 1px 0 #d4af3722}
+.lbl{display:flex;align-items:center;gap:10px;margin:0 0 10px;color:var(--gold);font-size:12px;font-weight:700;letter-spacing:1px}
+.lbl::after{content:"";flex:1;height:1px;background:var(--line)}
+.lbl:not(:first-child){margin-top:20px}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:4px;border:1px solid var(--line);border-radius:16px;background:#000}
+.seg button{border:0;background:transparent;color:var(--muted);padding:12px 4px;border-radius:12px;font:600 13px Cairo;cursor:pointer;transition:.2s}
+.seg button.on{background:var(--g);color:#16120a;box-shadow:0 6px 18px #d4af3740}
+textarea{width:100%;min-height:120px;resize:vertical;border-radius:16px;border:1px solid var(--line);background:var(--field);color:var(--text);padding:16px;font:400 16px/1.8 Cairo,Tahoma,sans-serif;outline:none;transition:.2s}
+textarea::placeholder{color:#6f6858}
+textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px #d4af3724}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 0 2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;border:1px solid var(--line);background:transparent;color:var(--muted);padding:8px 14px;border-radius:999px;font:400 12px Cairo;cursor:pointer;white-space:nowrap}
+.chips button:hover{border-color:var(--gold);color:var(--gold2)}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap}
+.thumbs div{position:relative;width:70px;height:70px;border-radius:14px;overflow:hidden;border:1px solid var(--gold3);margin-top:10px}
+.thumbs img{width:100%;height:100%;object-fit:cover}
+.thumbs button{position:absolute;top:3px;left:3px;width:22px;height:22px;border:0;border-radius:50%;background:#000c;color:var(--gold);cursor:pointer;display:grid;place-items:center;padding:0}
+.thumbs .ic{width:11px;height:11px;stroke-width:2.4}
+.row{display:flex;gap:10px;margin-top:18px}
+.go{flex:1;border:0;border-radius:16px;padding:16px;background:var(--g);color:#16120a;font:700 16px Cairo;cursor:pointer;box-shadow:0 12px 30px #d4af3740;transition:transform .1s}
+.go:active{transform:scale(.98)}
+.sq{flex:none;width:54px;border-radius:16px;border:1px solid var(--gold3);background:transparent;color:var(--gold);display:grid;place-items:center;cursor:pointer}
+.sq:hover{background:#d4af3718}
+.hist{margin-top:14px;border:1px solid var(--line);border-radius:16px;background:var(--field);padding:6px;max-height:250px;overflow:auto;color:var(--muted);font-size:13px}
+.hist .it{display:block;width:100%;text-align:right;background:none;border:0;border-bottom:1px solid var(--line);color:var(--text);padding:12px;cursor:pointer;font:13px Cairo;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hist .it:last-child{border:0;color:var(--gold)}
+.msgs{margin-top:22px;display:flex;flex-direction:column;gap:14px;font-size:15px}
+.msg{border-radius:18px;padding:16px;line-height:2;overflow-wrap:anywhere;white-space:pre-wrap;animation:in .35s ease both}
+@keyframes in{from{opacity:0;transform:translateY(10px)}}
+.msg.u{background:var(--field);border:1px solid var(--line);color:var(--muted)}
+.msg.a{background:linear-gradient(180deg,#d4af3710,transparent 60%),var(--field);border:1px solid var(--line);border-inline-start:3px solid var(--gold)}
+.msg b{color:var(--gold2)}
+.msg .imgs{display:flex;gap:6px;margin-bottom:8px}
+.msg .imgs img{width:52px;height:52px;border-radius:10px;object-fit:cover;border:1px solid var(--gold3)}
+.empty{text-align:center;color:var(--muted);padding:26px 8px;font-size:14px}
+.tl{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.tl button,.tl a{border:1px solid var(--line);background:transparent;color:var(--text);border-radius:999px;padding:7px 14px;font:600 12px Cairo;text-decoration:none;cursor:pointer}
+.tl button:hover,.tl a:hover{border-color:var(--gold);color:var(--gold2)}
+pre{direction:ltr;text-align:left;background:var(--code);color:#e8e2d2;border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0;overflow-x:auto;white-space:pre;font:13px/1.7 ui-monospace,Consolas,monospace}
+pre .cp,pre .run{position:sticky;top:0;border:1px solid var(--gold3);background:#0c0c0e;color:var(--gold);border-radius:8px;padding:3px 10px;font:12px Cairo;cursor:pointer}
+pre .cp{float:right}pre .run{float:left}
+code.in{direction:ltr;unicode-bidi:embed;background:#d4af3718;color:var(--gold2);padding:1px 7px;border-radius:6px;font:13px ui-monospace,Consolas,monospace}
+.runout{direction:ltr;text-align:left;background:#000;border:1px solid var(--gold3);color:#c9e8b5;border-radius:12px;padding:10px 14px;margin:-4px 0 12px;font:13px/1.7 ui-monospace,Consolas,monospace;white-space:pre-wrap}
+.k{color:#e6c36a}.s{color:#9ad1a5}.n{color:#f0a35e}.c{color:#6c6a62}.f{color:#a9c2e6}
+.dots span{display:inline-block;width:7px;height:7px;margin:0 2px;border-radius:50%;background:var(--gold);animation:b 1s infinite}
+.dots span:nth-child(2){animation-delay:.15s}.dots span:nth-child(3){animation-delay:.3s}
+@keyframes b{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-4px)}}
+.hint{text-align:center;color:var(--muted);font-size:12px;margin-top:14px;min-height:1.2em}
+body.drag .panel{outline:2px dashed var(--gold);outline-offset:4px}
+.opts{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.mini{display:flex;gap:4px;padding:3px;border:1px solid var(--line);border-radius:12px;background:#000}
+.mini button{border:0;background:transparent;color:var(--muted);padding:8px 14px;border-radius:9px;font:600 12px Cairo;cursor:pointer}
+.mini button.on{background:var(--g);color:#16120a}
+.stat{text-align:center;color:var(--gold3);font-size:11px;margin-top:6px;min-height:1.2em}
+.credit{margin-top:28px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;color:var(--muted);font-size:12px}
+.credit .by{display:inline-flex;gap:8px;align-items:center;font-size:14px;color:var(--text)}
+.credit .by span{color:var(--gold2);font-weight:700}
+.credit a{display:inline-flex;gap:8px;align-items:center;padding:11px 22px;border-radius:999px;border:1px solid var(--gold);color:var(--gold2);text-decoration:none;font-weight:700;font-size:14px}
+.credit a:hover{background:var(--g);color:#16120a}
+.credit em{font:600 11px Cinzel,serif;letter-spacing:3px;font-style:normal;color:var(--gold3)}
+@media(prefers-reduced-motion:reduce){.dots span,.msg{animation:none}}
+@media(max-width:420px){.seg button{font-size:12px;padding:11px 2px}.panel{padding:16px}}
+.gate{position:fixed;inset:0;z-index:50;background:#09090bf5;display:grid;place-items:center;padding:20px}
+.gate[hidden]{display:none}
+.gate .box{width:min(100%,380px);background:var(--panel);border:1px solid var(--gold3);border-radius:24px;padding:26px;text-align:center;box-shadow:0 30px 80px #000}
+.gate h2{margin:0 0 6px;font:700 20px Cinzel,serif;letter-spacing:3px;background:var(--g);-webkit-background-clip:text;background-clip:text;color:transparent}
+.gate p{color:var(--muted);font-size:13px;margin:6px 0 16px}
+.gate input{width:100%;padding:15px;border-radius:14px;border:1px solid var(--line);background:var(--field);color:var(--text);font:16px Cairo,sans-serif;text-align:center;outline:none}
+.gate input:focus{border-color:var(--gold)}
+.gate button{margin-top:14px;width:100%}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-hist" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="i-img" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M4 18l5-5 4 4 3-3 4 4"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10-6.5z" fill="currentColor"/></symbol>
+<symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H10l-5 4v-4H4z"/></symbol>
+<symbol id="i-code" viewBox="0 0 24 24"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.5 6l-3 12"/></symbol>
+<symbol id="i-new" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-send" viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></symbol>
+<symbol id="i-paste" viewBox="0 0 24 24"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4V3h6v1M9 11h6M9 15h6"/></symbol>
+</svg>
+<div class="gate" id="gate"><div class="box"><h2>CODEMATE</h2><p>اكتب اسمك علشان تبدأ.<br>اسمك وأسئلتك بتظهر لصاحب الأداة.</p><input id="gname" maxlength="30" placeholder="اسمك" autocomplete="off"><button class="go" id="gok">دخول</button></div></div>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <svg width="50" height="50" viewBox="0 0 50 50" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6e3a1"/><stop offset=".5" stop-color="#d4af37"/><stop offset="1" stop-color="#a67c1a"/></linearGradient></defs><path d="M25 3l19 11v22L25 47 6 36V14z" fill="#0b0b0d" stroke="url(#lg)" stroke-width="2"/><path d="M19.5 18l-6 7 6 7M30.5 18l6 7-6 7M27 15l-4 20" fill="none" stroke="url(#lg)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div><h1>CODEMATE</h1><small>مساعدك الشخصي لحل أسئلة البرمجة</small></div>
+    </div>
+    <div class="tools-top">
+      <button class="ib" id="fs" aria-label="حجم الخط">Aa</button>
+      <button class="ib" id="hbtn" aria-label="السجل"><svg class="ic"><use href="#i-hist"/></svg></button>
+    </div>
+  </header>
+  <div class="rule"></div>
+
+  <section class="panel">
+    <div class="lbl">نوع المساعدة</div>
+    <div class="seg" id="modes">
+      <button class="on" data-m="mcq">حل اختبار</button>
+      <button data-m="explain">شرح</button>
+      <button data-m="debug">تصحيح</button>
+      <button data-m="quiz">اختبرني</button>
+    </div>
+
+    <div class="lbl">سؤالك</div>
+    <textarea id="q" placeholder="اكتب السؤال أو الصق الكود هنا..."></textarea>
+    <div class="chips" id="sugg"><button>ما الفرق بين let و var؟</button><button>اشرح async/await بمثال</button><button>ما هو الـ closure؟</button><button>الفرق بين == و ===</button></div>
+    <div class="thumbs" id="thumbs"></div>
+    <div class="opts"><div class="mini" id="opt-t"><button class="on" data-v="quick">سريع</button><button data-v="smart">أذكى</button></div><div class="mini" id="opt-l"><button class="on" data-v="short">مختصر</button><button data-v="long">مفصل</button></div></div>
+    <div class="row">
+      <button class="sq" id="pick" title="رفع صورة"><svg class="ic"><use href="#i-img"/></svg></button>
+      <button class="sq" id="paste" title="لصق صفحة وحل"><svg class="ic"><use href="#i-paste"/></svg></button>
+      <button class="go" id="go">حل السؤال</button>
+      <button class="sq" id="new" title="محادثة جديدة"><svg class="ic"><use href="#i-new"/></svg></button>
+    </div>
+    <input type="file" id="file" accept="image/*" multiple hidden>
+    <div class="hist" id="hist" hidden></div>
+    <div class="msgs" id="msgs"><div class="empty">ارفع صورة السؤال أو اكتبه، وهتلاقي الإجابة هنا مع الشرح.</div></div>
+    <div class="hint" id="hint"></div>
+    <div class="stat" id="stat"></div>
+  </section>
+
+  <footer class="credit">
+    <div class="by"><svg class="ic"><use href="#i-code"/></svg> إنشاء <span>عمرو أحمد</span></div>
+    <a href="https://wa.me/201001207608" target="_blank" rel="noopener"><svg class="ic"><use href="#i-chat"/></svg> تواصل واتساب <bdi dir="ltr">01001207608</bdi></a>
+    <em>CODEMATE</em>
+  </footer>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const q=$('q'),msgs=$('msgs'),go=$('go'),hint=$('hint'),thumbs=$('thumbs'),file=$('file'),hist=$('hist');
+let sample=null,imgOK=false,ctrl=null,mode='mcq',pics=[],history=[];
+let NAME='';try{NAME=localStorage.getItem('cm-name')||''}catch{}
+const gate=$('gate');gate.hidden=!!NAME&&true;if(!NAME)gate.hidden=false;
+function ping(){if(!NAME)return;const h={'content-type':'application/json'},c=sessionStorage.getItem('cm-code');if(c)h['x-access-code']=c;fetch('/api/ping',{method:'POST',headers:h,body:JSON.stringify({name:NAME})}).catch(()=>{})}
+function enter(){const v=$('gname').value.trim();if(!v){$('gname').focus();return}NAME=v.slice(0,30);try{localStorage.setItem('cm-name',NAME)}catch{}gate.hidden=true;ping()}
+$('gok').onclick=enter;$('gname').addEventListener('keydown',e=>{if(e.key==='Enter')enter()});
+ping();setInterval(ping,30000);
+
+sample=true;imgOK=true;
+
+$('modes').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  mode=b.dataset.m;
+  document.querySelectorAll('#modes button').forEach(c=>c.classList.toggle('on',c===b));
+};
+const PROMPTS={
+ quiz:'اعمل اختبار من 3 أسئلة اختيار من متعدد (أ-د) عن الموضوع، وبعضها كود ناتجه مطلوب. اعرض الأسئلة بس من غير إجابات، واختم بـ"اكتب إجاباتك وأنا أصححها". صحح لما يرد.',
+ mcq:'حل سؤال البرمجة. لو اختيار من متعدد اكتب أول سطر "**الإجابة: رقم/حرف**" ثم ناتج الكود وسبب غلط الباقي. لو فيه أكثر من سؤال رتّبهم "سؤال N: **الإجابة**" وشرح سطر لكل واحد. لو الصورة ناقصة قل ذلك.',
+ explain:'اشرح الكود أو المفهوم بخطوات مبسطة مع مثال صغير.',
+ debug:'اعثر على الأخطاء، اشرح سببها باختصار، واعرض الكود المصحح في code block.'
+};
+
+/* images */
+function addPics(list){for(const f of list){if(!f.type.startsWith('image/')||pics.length>=4)continue;pics.push(f)}drawThumbs()}
+function drawThumbs(){
+  thumbs.textContent='';
+  pics.forEach((f,i)=>{
+    const d=document.createElement('div'),im=document.createElement('img'),x=document.createElement('button');
+    im.src=URL.createObjectURL(f);x.innerHTML='<svg class="ic"><use href="#i-x"/></svg>';x.onclick=()=>{pics.splice(i,1);drawThumbs()};
+    d.append(im,x);thumbs.append(d);
+  });
+}
+$('pick').onclick=()=>file.click();
+file.onchange=()=>{addPics([...file.files]);file.value=''};
+q.addEventListener('paste',e=>{const fs=[...(e.clipboardData?.files||[])];if(fs.length&&imgOK)addPics(fs)});
+q.addEventListener('input',()=>{q.style.height='auto';q.style.height=Math.min(q.scrollHeight,320)+'px'});
+['dragover','drop','dragleave'].forEach(ev=>document.addEventListener(ev,e=>{
+  if(!imgOK)return;e.preventDefault();
+  document.body.classList.toggle('drag',ev==='dragover');
+  if(ev==='drop')addPics([...(e.dataTransfer?.files||[])]);
+}));
+
+/* rendering */
+const KW='const|let|var|function|return|if|else|for|while|of|in|new|class|async|await|import|from|export|default|true|false|null|undefined|typeof|try|catch|throw|switch|case|break|this';
+const TOK=new RegExp('(\\/\\/[^\\n]*)|("(?:[^"\\\\\\n]|\\\\.)*"|\'(?:[^\'\\\\\\n]|\\\\.)*\'|`(?:[^`\\\\]|\\\\.)*`)|(\\b\\d+(?:\\.\\d+)?\\b)|\\b('+KW+')\\b|(\\b[A-Za-z_$][\\w$]*(?=\\())','g');
+function hl(code,el){
+  let last=0,m;TOK.lastIndex=0;
+  while((m=TOK.exec(code))){
+    if(m.index>last)el.append(code.slice(last,m.index));
+    const s=document.createElement('span');
+    s.className=m[1]?'c':m[2]?'s':m[3]?'n':m[4]?'k':'f';
+    s.textContent=m[0];el.append(s);last=TOK.lastIndex;
+  }
+  el.append(code.slice(last));
+}
+function inline(t,el){
+  t.split(/(\*\*[^*]+\*\*|`[^`]+`)/).forEach(p=>{
+    if(!p)return;
+    if(p.startsWith('**')&&p.endsWith('**')&&p.length>4){const b=document.createElement('b');b.textContent=p.slice(2,-2);el.append(b)}
+    else if(p.startsWith('`')&&p.endsWith('`')&&p.length>2){const c=document.createElement('code');c.className='in';c.textContent=p.slice(1,-1);el.append(c)}
+    else el.append(p);
+  });
+}
+function render(text,el){
+  el.textContent='';
+  text.split('```').forEach((part,i)=>{
+    if(i%2===0){inline(part.replace(/^#{1,4}\s*/gm,''),el);return}
+    const nl=part.indexOf('\n');
+    const code=(nl>-1?part.slice(nl+1):part).replace(/\n$/,'');
+    const lang=nl>-1?part.slice(0,nl).trim().toLowerCase():'';
+    const pre=document.createElement('pre'),b=document.createElement('button'),out=document.createElement('div');
+    b.className='cp';b.textContent='نسخ';
+    b.onclick=async()=>{try{await navigator.clipboard.writeText(code);b.textContent='تم';setTimeout(()=>b.textContent='نسخ',1200)}catch{}};
+    pre.append(b);out.className='runout';out.hidden=true;
+    if(/^(js|javascript|node)$/.test(lang)){const r=document.createElement('button');r.className='run';r.innerHTML='<svg class="ic" style="width:11px;height:11px"><use href="#i-play"/></svg> تشغيل';r.onclick=()=>runJS(code,out);pre.append(r)}
+    hl(code,pre);el.append(pre,out);
+  });
+}
+
+/* run JS in sandboxed iframe */
+function runJS(code,out){
+  out.hidden=false;out.textContent='جاري التشغيل...';
+  const id=Math.random().toString(36).slice(2),lines=[];let done=false;
+  const f=document.createElement('iframe');f.sandbox='allow-scripts';f.style.display='none';
+  const fin=()=>{if(done)return;done=true;removeEventListener('message',on);clearTimeout(t);f.remove();out.textContent=lines.join('\n')||'(مفيش مخرجات)'};
+  const on=e=>{if(e.source!==f.contentWindow)return;const d=e.data;if(d&&d.id===id){if(d.t==='log')lines.push(String(d.v));else if(d.t==='done')fin()}};
+  addEventListener('message',on);
+  const t=setTimeout(()=>{lines.push('اتوقف بعد 3 ثواني');fin()},3000);
+  const shim='const id='+JSON.stringify(id)+';const send=(t,v)=>parent.postMessage({id,t,v},"*");'
+   +'const fmt=a=>{if(typeof a==="string")return a;try{return typeof a==="object"&&a!==null?JSON.stringify(a):String(a)}catch{return String(a)}};'
+   +'console.log=console.info=console.warn=(...a)=>send("log",a.map(fmt).join(" "));'
+   +'console.error=(...a)=>send("log","خطأ: "+a.map(fmt).join(" "));'
+   +'onerror=(m)=>{send("log","خطأ: "+m)};';
+  f.srcdoc='<script>'+shim+'<\/script><script>'+code.replace(/<\/script/gi,'<\\/script')+'<\/script><script>setTimeout(()=>send("done"),500)<\/script>';
+  document.body.append(f);
+}
+
+/* history */
+function loadHist(){try{return JSON.parse(localStorage.getItem('sa-hist')||'[]')}catch{return[]}}
+function saveHist(qt,at,k){try{const h=loadHist();h.unshift({q:qt,a:at,k});localStorage.setItem('sa-hist',JSON.stringify(h.slice(0,30)))}catch{}}
+function drawHist(){
+  hist.textContent='';const h=loadHist();
+  if(!h.length){hist.textContent='مفيش أسئلة محفوظة لسه.';return}
+  h.forEach(it=>{const b=document.createElement('button');b.className='it';b.textContent=it.q;
+    b.onclick=()=>{msgs.textContent='';bubble('u').textContent=it.q;render(it.a,bubble('a'));hist.hidden=true};hist.append(b)});
+  const c=document.createElement('button');c.className='it';c.textContent='مسح السجل';
+  c.onclick=()=>{try{localStorage.removeItem('sa-hist')}catch{}drawHist()};hist.append(c);
+}
+$('hbtn').onclick=()=>{hist.hidden=!hist.hidden;if(!hist.hidden)drawHist()};
+$('paste').onclick=async()=>{
+  try{
+    const t=(await navigator.clipboard.readText()||'').trim();
+    if(!t){hint.textContent='الحافظة فاضية. انسخ الأسئلة من الصفحة الأول.';return}
+    q.value=t;q.dispatchEvent(new Event('input'));go.click();
+  }catch{q.focus();hint.textContent='المتصفح منع القراءة التلقائية. اضغط مطولًا في خانة السؤال واختار لصق، ثم حل السؤال.'}
+};
+$('sugg').onclick=e=>{const b=e.target.closest('button');if(!b)return;q.value=b.textContent;go.click()};
+let fsI=0;const FS=['15px','17px','19px'];
+try{fsI=+localStorage.getItem('sa-fs')||0}catch{}
+msgs.style.fontSize=FS[fsI];
+$('fs').onclick=()=>{fsI=(fsI+1)%FS.length;msgs.style.fontSize=FS[fsI];try{localStorage.setItem('sa-fs',fsI)}catch{}};
+
+/* api */
+function shrink(f){return new Promise((ok,no)=>{const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{const k=Math.min(1,1400/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.8).split(',')[1])};im.onerror=no;im.src=u})}
+async function callAPI(input,imgs,signal){
+  const images=await Promise.all(imgs.map(shrink));
+  const headers={'content-type':'application/json'};
+  const code=sessionStorage.getItem('cm-code');if(code)headers['x-access-code']=code;
+  const r=await fetch('/api/ask',{method:'POST',headers,signal,body:JSON.stringify({name:NAME,messages:input,images,smart:(typeof smart!=='undefined'&&smart)})});
+  if(r.status===401){const c=prompt('اكتب كلمة السر');if(c)sessionStorage.setItem('cm-code',c);throw {code:'auth'}}
+  if(r.status===429)throw {code:'rate_limited',msg:(await r.json().catch(()=>({}))).error};
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw {code:'server',msg:j.error};
+  return {text:j.text,cached:j.cached};
+}
+
+/* solve */
+function bubble(cls){const d=document.createElement('div');d.className='msg '+cls;msgs.append(d);return d}
+go.onclick=async()=>{
+  if(ctrl){ctrl.abort();return}
+  const text=q.value.trim();
+  if(!text&&!pics.length){hint.textContent='اكتب السؤال أو ارفع صورة الأول.';return}
+  if(!sample){hint.textContent='خدمة الإجابة غير متاحة دلوقتي.';return}
+  hint.textContent='';hist.hidden=true;
+  const empty=msgs.querySelector('.empty');if(empty)empty.remove();
+  const u=bubble('u');
+  if(pics.length){const w=document.createElement('div');w.className='imgs';pics.forEach(f=>{const im=document.createElement('img');im.src=URL.createObjectURL(f);w.append(im)});u.append(w)}
+  u.append(text||'(سؤال في صورة)');
+  const a=bubble('a');a.innerHTML='<span class="dots"><span></span><span></span><span></span></span>';
+  a.scrollIntoView({behavior:'smooth',block:'nearest'});
+  const ask=text.length>500?'(نص منسوخ من صفحة اختبار، تجاهل القوائم والأزرار وحل كل سؤال فيها)\n'+text:(text||'حل السؤال الموجود في الصورة.');
+  const key=mode+(long?'L':'S')+'|'+text;
+  if(text&&!pics.length&&!history.length){const hit=loadHist().find(it=>it.k===key);if(hit){render(hit.a,a);history=[{role:'user',content:ask},{role:'assistant',content:hit.a}];q.value='';q.style.height='';saved++;upd();return}}
+  const lenTxt=long?'اشرح بالتفصيل.':'اختصر: أقصى 5 أسطر شرح + الكود لو لازم.';
+  const past=history.slice(-4).map(m=>({role:m.role,content:m.content.slice(0,1500)}));
+  const input=[...past,{role:'user',content:(history.length?lenTxt+'\n':PROMPTS[mode]+' '+lenTxt+' بنفس لغة السؤال.\n\n')+ask}];
+  const imgs=pics.slice();pics=[];drawThumbs();q.value='';q.style.height='';
+  ctrl=new AbortController();go.textContent='إيقاف';
+  let out='';
+  try{
+    const r=await callAPI(input,imgs,ctrl.signal);
+    out=r.text||out;render(out,a);
+    history=[...past,input[input.length-1],{role:'assistant',content:out}];used++;upd();
+    const t=document.createElement('div');t.className='tl';
+    ['اشرح أكتر','مثال تاني','اختبرني في نفس الفكرة'].forEach(s=>{const f=document.createElement('button');f.textContent=s;f.onclick=()=>{q.value=s;go.click()};t.append(f)});
+    const c=document.createElement('button');c.textContent='نسخ الإجابة';
+    c.onclick=async()=>{try{await navigator.clipboard.writeText(out);c.textContent='تم';setTimeout(()=>c.textContent='نسخ الإجابة',1400)}catch{}};
+    const w=document.createElement('a');w.href='https://wa.me/?text='+encodeURIComponent(out);w.target='_blank';w.rel='noopener';w.textContent='مشاركة واتساب';
+    t.append(c,w);a.append(t);saveHist(text||'(سؤال في صورة)',out,text&&!imgs.length?key:'');
+    if(r.truncated)hint.textContent='الإجابة اتقطعت لأنها طويلة.';
+  }catch(e){
+    if(e&&e.name==='AbortError'){a.append('\n(اتوقف)')}
+    else if(e&&e.code==='auth')a.textContent='كلمة السر مطلوبة. اكتبها واضغط حل تاني.';
+    else if(e&&e.code==='rate_limited')a.textContent=e.msg||'طلبات كتير. استنى شوية وجرب تاني.';
+    else if(e&&e.code==='server')a.textContent=e.msg||'السيرفر مشغول، جرب تاني.';
+    else a.textContent=out||'حصلت مشكلة، جرب تاني.';
+  }finally{ctrl=null;go.textContent='حل السؤال';a.scrollIntoView({behavior:'smooth',block:'nearest'})}
+};
+q.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey))go.click()});
+let smart=false,long=false,used=0,saved=0;
+function pickOpt(id,fn){$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;$(id).querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));fn(b.dataset.v)}}
+pickOpt('opt-t',v=>smart=v==='smart');pickOpt('opt-l',v=>long=v==='long');
+function upd(){$('stat').textContent='الجلسة: '+used+' سؤال بتكلفة · '+saved+' من الذاكرة بدون تكلفة'}
+$('new').onclick=()=>{if(ctrl)ctrl.abort();history=[];pics=[];drawThumbs();q.value='';msgs.innerHTML='<div class="empty">ارفع صورة السؤال أو اكتبه، وهتلاقي الإجابة هنا مع الشرح.</div>';hint.textContent=''};
+</script>
+</body>
+</html>
