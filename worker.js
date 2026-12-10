@@ -118,7 +118,9 @@ export default {
 
     if (p === "/api/ask" && req.method === "POST") {
       if (env.ACCESS_CODE && req.headers.get("x-access-code") !== env.ACCESS_CODE) return json({ error: "كلمة السر غلط" }, 401);
-      if (!env.GEMINI_API_KEY) return json({ error: "السيرفر مش متظبط (GEMINI_API_KEY)" }, 500);
+      // مفتاح أساسي + مفاتيح احتياطية (لازم من مشاريع جوجل مختلفة علشان الحد مختلف)
+      const keys = [env.GEMINI_API_KEY, env.GEMINI_API_KEY_2, env.GEMINI_API_KEY_3].filter(Boolean);
+      if (!keys.length) return json({ error: "السيرفر مش متظبط (GEMINI_API_KEY)" }, 500);
 
       const d = await req.json().catch(() => ({}));
       let msgs = (Array.isArray(d.messages) ? d.messages : []).filter(
@@ -150,17 +152,24 @@ export default {
       const gc = { maxOutputTokens: 16000 };
       if (model.startsWith("gemini-4")) gc.thinkingConfig = { thinkingLevel: "LOW" };
 
-      let r;
-      try {
-        r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
-          method: "POST",
-          headers: { "x-goog-api-key": env.GEMINI_API_KEY, "content-type": "application/json" },
-          body: JSON.stringify({ systemInstruction: { parts: [{ text: SYS }] }, contents, generationConfig: gc }),
-          signal: AbortSignal.timeout(90000),
-        });
-      } catch {
-        return json({ error: "مشكلة في الاتصال، جرب تاني." }, 502);
+      const body = JSON.stringify({ systemInstruction: { parts: [{ text: SYS }] }, contents, generationConfig: gc });
+      let r = null;
+      for (const key of keys) {
+        try {
+          r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+            method: "POST",
+            headers: { "x-goog-api-key": key, "content-type": "application/json" },
+            body,
+            signal: AbortSignal.timeout(90000),
+          });
+        } catch {
+          r = null;
+          continue;
+        }
+        // لو المفتاح خلص حده أو بايظ أو الخدمة مشغولة، جرّب المفتاح اللي بعده
+        if (r.ok || ![429, 403, 500, 502, 503, 504].includes(r.status)) break;
       }
+      if (!r) return json({ error: "مشكلة في الاتصال، جرب تاني." }, 502);
       if (r.status === 429) return json({ error: "الحد المجاني للخدمة خلص مؤقتًا. جرب بعد دقيقة." }, 429);
       if (!r.ok) return json({ error: `خطأ من الخدمة (${r.status})` }, 502);
 
